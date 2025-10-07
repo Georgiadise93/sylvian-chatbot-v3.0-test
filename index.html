@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sylvian Care Support</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f9fafb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 80vh;
+            min-height: 650px;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: #E14D3C;
+            color: white;
+            padding: 16px 20px;
+            text-align: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .chat-header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .chat-header p {
+            margin: 4px 0 0 0;
+            opacity: 0.9;
+            font-size: 13px;
+        }
+
+        .reset-btn {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            background: white;
+            color: #E14D3C;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .accessibility-info {
+            background: #f3f4f6;
+            padding: 10px 20px;
+            font-size: 12px;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .chat-iframe-wrapper {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            min-height: 0;
+        }
+
+        #iframe-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chat-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: white;
+        }
+
+        .keyboard-shortcut {
+            background: #374151;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+            margin: 0 2px;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #E14D3C;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 5px;
+            }
+
+            .chat-container {
+                margin: 5px;
+                width: calc(100% - 10px);
+                height: 85vh;
+                min-height: 500px;
+            }
+            
+            .chat-header {
+                padding: 12px 15px;
+            }
+
+            .chat-header h1 {
+                font-size: 18px;
+                padding-right: 80px;
+            }
+
+            .reset-btn {
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .accessibility-info {
+                padding: 8px 15px;
+                font-size: 11px;
+            }
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            .chat-container {
+                border: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="loading-overlay" id="loader">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Header with Reset Button -->
+        <div class="chat-header">
+            <button class="reset-btn" onclick="manualReset()" id="resetBtn" title="Start fresh conversation">
+                🔄 Reset
+            </button>
+            <h1>Sylvian Care Support</h1>
+            <p>Get help with care services and job opportunities</p>
+        </div>
+        
+        <!-- Accessibility Instructions -->
+        <div class="accessibility-info">
+            <strong>📖 Need larger text?</strong> Press <span class="keyboard-shortcut">Ctrl +</span> to zoom • 
+            Click 🔄 Reset to start a new conversation
+        </div>
+        
+        <!-- Chatbot Container -->
+        <div class="chat-iframe-wrapper">
+            <div id="iframe-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== ULTIMATE SESSION CLEARING SYSTEM =====
+        // Combines all aggressive clearing techniques
+        
+        let sessionCount = 0;
+        let lastLoadTime = 0;
+
+        // 1. TARGETED LINDY COOKIE CLEARING (Based on actual cookies)
+        function nukeCookies() {
+            // Specific Lindy cookies we found in DevTools
+            const lindyCookies = [
+                'lsid',              // Lindy Session ID
+                'lidc',              // LinkedIn data center
+                'bcookie',           // Browser cookie
+                'UserMatchHistory',  // User matching
+                'redirectToChat',    // Chat redirect flag
+                'li_sugr',           // LinkedIn sugar
+                '_bhp',              // Tracking
+                'cf_bm',             // Cloudflare bot management
+                '_stripe_mid',       // Stripe merchant ID
+                '_stripe_sid',       // Stripe session ID
+                'AnalyticsSyncHistory',
+                'ph_phc_K8se15sFu'   // PostHog analytics
+            ];
+            
+            // All cookies
+            const allCookies = document.cookie.split(";");
+            
+            // Domains to try
+            const domains = [
+                '',
+                window.location.hostname,
+                '.' + window.location.hostname,
+                '.lindy.ai',
+                'chat.lindy.ai',
+                '.chat.lindy.ai',
+                '.vercel.app',
+                'www.lindy.ai'
+            ];
+            
+            const paths = ['/', '/embedded', '/webchat', '/chat'];
+            
+            // First, delete specific Lindy cookies
+            lindyCookies.forEach(cookieName => {
+                domains.forEach(domain => {
+                    paths.forEach(path => {
+                        const domainStr = domain ? `;domain=${domain}` : '';
+                        // Delete with SameSite variations
+                        document.cookie = `${cookieName}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path}${domainStr}`;
+                        document.cookie = `${cookieName}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path}${domainStr};SameSite=None;Secure`;
+                        document.cookie = `${cookieName}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path}${domainStr};SameSite=Lax`;
+                        document.cookie = `${cookieName}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path}${domainStr};SameSite=Strict`;
+                    });
+                });
+            });
+            
+            // Then delete all other cookies
+            allCookies.forEach(cookie => {
+                const name = cookie.split('=')[0].trim();
+                if (name) {
+                    domains.forEach(domain => {
+                        paths.forEach(path => {
+                            const domainStr = domain ? `;domain=${domain}` : '';
+                            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path}${domainStr}`;
+                        });
+                    });
+                }
+            });
+            
+            console.log('🔥 Cookies nuked (including Lindy-specific cookies)');
+            console.log('🎯 Targeted cookies:', lindyCookies.join(', '));
+        }
+
+        // 2. AGGRESSIVE STORAGE CLEARING
+        function nukeStorage() {
+            try {
+                // Log before
+                console.log('💾 LocalStorage items BEFORE:', localStorage.length);
+                console.log('💾 SessionStorage items BEFORE:', sessionStorage.length);
+                
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Clear IndexedDB
+                if (window.indexedDB) {
+                    indexedDB.databases?.().then(dbs => {
+                        console.log('🗄️ IndexedDB databases found:', dbs.length);
+                        dbs.forEach(db => {
+                            indexedDB.deleteDatabase(db.name);
+                            console.log('🗑️ Deleted IndexedDB:', db.name);
+                        });
+                    });
+                }
+                
+                // Clear Cache Storage
+                if ('caches' in window) {
+                    caches.keys().then(names => {
+                        console.log('📦 Cache storages found:', names.length);
+                        names.forEach(name => {
+                            caches.delete(name);
+                            console.log('🗑️ Deleted cache:', name);
+                        });
+                    });
+                }
+                
+                console.log('🔥 Storage nuked');
+                console.log('💾 LocalStorage items AFTER:', localStorage.length);
+                console.log('💾 SessionStorage items AFTER:', sessionStorage.length);
+            } catch(e) {
+                console.warn('Storage clear error:', e);
+            }
+        }
+
+        // 3. DETECT REFRESH VS FIRST LOAD
+        function isPageRefresh() {
+            const perfEntries = performance.getEntriesByType('navigation');
+            if (perfEntries.length > 0) {
+                return perfEntries[0].type === 'reload';
+            }
+            return performance.navigation?.type === 1;
+        }
+
+        // 4. GENERATE ULTRA-UNIQUE ID
+        function generateUniqueParams() {
+            sessionCount++;
+            const now = Date.now();
+            const perf = Math.floor(performance.now());
+            const rand1 = Math.random().toString(36).substring(2, 15);
+            const rand2 = Math.random().toString(36).substring(2, 15);
+            const rand3 = Math.random().toString(36).substring(2, 15);
+            
+            return {
+                t: now,
+                r1: rand1,
+                r2: rand2,
+                r3: rand3,
+                p: perf,
+                s: sessionCount,
+                v: Math.random(),
+                refresh: isPageRefresh() ? 1 : 0,
+                _: Date.now()
+            };
+        }
+
+        // 5. CREATE FRESH IFRAME
+        function createFreshIframe() {
+            const container = document.getElementById('iframe-container');
+            
+            // DESTROY existing iframe
+            container.innerHTML = '';
+            void container.offsetWidth; // Force reflow
+            
+            // CREATE new iframe
+            const iframe = document.createElement('iframe');
+            iframe.className = 'chat-iframe';
+            iframe.id = 'chatbot-iframe-' + Date.now();
+            iframe.title = 'Sylvian Care Support Chatbot';
+            iframe.allow = 'microphone; camera';
+            iframe.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals';
+            
+            // BUILD ultra-unique URL
+            const baseUrl = 'https://chat.lindy.ai/embedded/lindyEmbed/f318bdfe-e028-4648-9060-f2c7551b42ff';
+            const params = new URLSearchParams(generateUniqueParams());
+            iframe.src = `${baseUrl}?${params.toString()}`;
+            
+            container.appendChild(iframe);
+            
+            console.log('✅ Fresh iframe created - Session:', sessionCount);
+            console.log('🔄 Is refresh?', isPageRefresh());
+            
+            lastLoadTime = Date.now();
+        }
+
+        // 6. FULL RESET SEQUENCE
+        function fullReset() {
+            console.log('🚀 Starting full reset sequence...');
+            
+            // Log cookies BEFORE clearing
+            console.log('📊 Cookies BEFORE clear:', document.cookie.split(';').length + ' cookies');
+            console.log('🔍 Cookie names:', document.cookie.split(';').map(c => c.split('=')[0].trim()).join(', '));
+            
+            // Show loading
+            document.getElementById('loader').classList.add('show');
+            
+            // Step 1: Clear everything
+            nukeCookies();
+            nukeStorage();
+            
+            // Step 2: Verify clearing
+            setTimeout(() => {
+                console.log('📊 Cookies AFTER clear:', document.cookie.split(';').length + ' cookies');
+                if (document.cookie.split(';').some(c => c.includes('lsid') || c.includes('UserMatchHistory'))) {
+                    console.warn('⚠️ WARNING: Some Lindy cookies still present (they may be HttpOnly)');
+                } else {
+                    console.log('✅ All Lindy cookies cleared successfully');
+                }
+            }, 100);
+            
+            // Step 3: Wait for clearing to complete
+            setTimeout(() => {
+                // Create fresh iframe
+                createFreshIframe();
+                
+                // Hide loading
+                setTimeout(() => {
+                    document.getElementById('loader').classList.remove('show');
+                    console.log('✨ Reset complete');
+                }, 500);
+            }, 200);
+        }
+
+        // 7. MANUAL RESET (Button click)
+        function manualReset() {
+            console.log('👆 Manual reset triggered');
+            const btn = document.getElementById('resetBtn');
+            btn.disabled = true;
+            btn.textContent = '...';
+            
+            fullReset();
+            
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = '🔄 Reset';
+            }, 1000);
+        }
+
+        // 8. AUTO RESET ON PAGE LOAD
+        window.addEventListener('load', function() {
+            console.log('📱 Page loaded');
+            
+            // Check if this is a refresh
+            const isRefresh = isPageRefresh();
+            console.log('🔍 Detected refresh:', isRefresh);
+            
+            if (isRefresh) {
+                console.log('⚠️ REFRESH DETECTED - Forcing session clear');
+            }
+            
+            // Always do full reset on any page load
+            fullReset();
+        });
+
+        // 9. HANDLE BACK/FORWARD NAVIGATION
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                console.log('🔙 Page loaded from cache - forcing reset');
+                fullReset();
+            }
+        });
+
+        // 10. TRACK BEFORE UNLOAD
+        window.addEventListener('beforeunload', function() {
+            sessionStorage.setItem('chat_was_active', Date.now());
+        });
+
+        // 11. EXTRA AGGRESSIVE CHECK
+        const wasActive = sessionStorage.getItem('chat_was_active');
+        if (wasActive) {
+            const timeSinceActive = Date.now() - parseInt(wasActive);
+            console.log('⏱️ Time since last active:', timeSinceActive + 'ms');
+            sessionStorage.removeItem('chat_was_active');
+        }
+    </script>
+</body>
+</html>
